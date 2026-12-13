@@ -1,0 +1,29 @@
+{
+  "slice": "month=2026-03, positions 1-20, >=100 impressions each half; features Mar 1-15, label Mar 16-31",
+  "pages": 57439,
+  "clients": 36,
+  "base_rate": 0.3984,
+  "rule_fired_share": 0.3852,
+  "precision_at_10_whole_slice": 0.9,
+  "precision_at_100_whole_slice": 0.79,
+  "random_precision_at_10_whole_slice": 0.3932,
+  "dummy_most_frequent_predicts": 0,
+  "test_clients": 11,
+  "per_client_precision_at_10_mean_test": 0.5121,
+  "per_client_base_rate_mean_test": 0.3869,
+  "rule": {
+    "condition": "ctr_vs_band_early < 0.5  (CTR under half the median CTR of its position band, March 1-15)",
+    "score": "missed_clicks = (band_median_early - ctr_early) / 100 * imp_early",
+    "reason_code": "CTR_UNDER_HALF_BAND",
+    "action_label": {
+      "top_3": "rewrite_title_meta",
+      "pos_4_10": "rewrite_title_meta",
+      "pos_11_20": "rewrite_title_meta_then_monitor"
+    },
+    "inputs": [
+      "imp_early",
+      "ctr_early",
+      "pos_early (band)"
+    ]
+  }
+}

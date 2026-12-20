@@ -1,0 +1,39 @@
+{
+  "split": "GroupShuffleSplit by client, test_size=0.3, random_state=42",
+  "test_clients": 11,
+  "base_rate_test": 0.4041,
+  "per_client_base_rate_test": 0.3869,
+  "sklearn": "1.10.0",
+  "table": {
+    "Dummy (base rate, every page same score)": {
+      "per-client P@10 (11 test clients, mean)": 0.421,
+      "whole-test P@10": 0.3,
+      "whole-test P@100": 0.41,
+      "AUC": 0.5
+    },
+    "Week-4 baseline rule (missed clicks)": {
+      "per-client P@10 (11 test clients, mean)": 0.512,
+      "whole-test P@10": 0.6,
+      "whole-test P@100": 0.8,
+      "AUC": 0.687
+    },
+    "Logistic Regression (5 features)": {
+      "per-client P@10 (11 test clients, mean)": 0.621,
+      "whole-test P@10": 0.8,
+      "whole-test P@100": 0.75,
+      "AUC": 0.787
+    },
+    "Gradient Boosting (5 features)": {
+      "per-client P@10 (11 test clients, mean)": 0.676,
+      "whole-test P@10": 0.7,
+      "whole-test P@100": 0.83,
+      "AUC": 0.81
+    },
+    "Gradient Boosting x clicks at stake": {
+      "per-client P@10 (11 test clients, mean)": 0.539,
+      "whole-test P@10": 0.6,
+      "whole-test P@100": 0.8,
+      "AUC": 0.678
+    }
+  }
+}

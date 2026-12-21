@@ -1,0 +1,60 @@
+{
+  "model": "HistGradientBoostingClassifier(random_state=42), 5 features from Week 3 contract",
+  "sklearn": "1.10.0",
+  "march_before_after_oof": {
+    "random 5-fold (pages from one client on both sides)": {
+      "AUC": 0.809,
+      "per-client P@10": 0.64
+    },
+    "GroupKFold by client (every client unseen when scored)": {
+      "AUC": 0.805,
+      "per-client P@10": 0.621
+    }
+  },
+  "sealed_april": {
+    "train": "March, 25 Week-5 train clients (GroupShuffleSplit test_size=0.3, random_state=42)",
+    "test": "April, clients never trained on",
+    "test_clients": 19,
+    "test_pages": 31745,
+    "base_rate": 0.3941,
+    "table": {
+      "Random ranking": {
+        "per-client P@10": 0.5,
+        "whole-set P@100": 0.43,
+        "AUC": 0.502,
+        "value capture@10": 0.327
+      },
+      "Week-4 rule (missed clicks)": {
+        "per-client P@10": 0.653,
+        "whole-set P@100": 0.86,
+        "AUC": 0.699,
+        "value capture@10": 0.448
+      },
+      "Gradient Boosting": {
+        "per-client P@10": 0.658,
+        "whole-set P@100": 0.8,
+        "AUC": 0.806,
+        "value capture@10": 0.352
+      },
+      "Gradient Boosting x clicks at stake": {
+        "per-client P@10": 0.669,
+        "whole-set P@100": 0.87,
+        "AUC": 0.689,
+        "value capture@10": 0.476
+      }
+    }
+  },
+  "leakage_audit": {
+    "grouped_auc_all5": 0.8049,
+    "poison_auc_with_ctr_late": 1.0,
+    "ablation_auc": {
+      "without imp_early": 0.753,
+      "without pos_early": 0.805,
+      "without ctr_early": 0.805,
+      "without ctr_vs_band_early": 0.805,
+      "without pos_shift_early": 0.8
+    },
+    "band_median_from_train_folds_auc": 0.805,
+    "late_filter_dropped_share": 0.0665
+  }
+}

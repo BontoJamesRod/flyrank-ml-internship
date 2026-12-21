@@ -1,4 +1,4 @@
-"""Fill work/notebooks/w06_validation_audit.ipynb. Markdown lives in md_*.md files next to this script."""
+"""Fill work/notebooks/w06_validation_audit.ipynb. Markdown lives in w06_md/*.md next to this script."""
 import json, sys
 from pathlib import Path
 HERE = Path(__file__).parent
@@ -8,7 +8,7 @@ old = nb['cells']
 
 def md(s):   return {'cell_type': 'markdown', 'metadata': {}, 'source': s.strip('\n')}
 def code(s): return {'cell_type': 'code', 'metadata': {}, 'execution_count': None, 'outputs': [], 'source': s.strip('\n')}
-def M(name): return md((HERE / f'md_{name}.md').read_text())
+def M(name): return md((HERE / 'w06_md' / f'{name}.md').read_text())
 
 SETUP = r'''
 %pip -q install --root-user-action=ignore duckdb huggingface_hub scikit-learn
@@ -230,7 +230,7 @@ cells = [old[0],
          M('s2'), code(SETUP), code(LOAD), code(HELPERS), M('s2b'), code(TIME), M('s2c'),
          M('s3'), code(LEAK), M('s3b'),
          M('s4'), code(CLAIM), code(SAVE),
-         old[-1]]
+         {**old[-1], 'source': ''.join(old[-1]['source']).replace('- [ ]', '- [x]')}]
 nb['cells'] = cells
 json.dump(nb, open(NB, 'w'), indent=1)
 print('cells:', len(cells))

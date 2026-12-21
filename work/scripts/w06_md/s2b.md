@@ -1,0 +1,1 @@
+**Before → after on March:** AUC **0.809 → 0.805**, per-client precision@10 **0.640 → 0.621**. The gap is small: the model barely leans on knowing the client. That fits Week 5, where no single feature carried the model.

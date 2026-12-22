@@ -35,6 +35,7 @@ work/
 | Script | What it does |
 |---|---|
 | `scripts/build_w06_notebook.py` | Rebuilds the ML-09 notebook from code + `scripts/w06_md/`. It clears outputs, so execute the notebook afterwards. |
+| `scripts/build_paper.py` | Builds the public paper, `docs/index.html`, from `scripts/paper_template.html` and the results in `outputs/`. The author name is at the top of the script. |
 | `scripts/starter_pipeline_audit.py` | Re-scores the starter pipeline's pages out-of-fold by client. The exported queue scores pages the model trained on: random forest precision@50 is 1.00 that way and 0.56 out-of-fold. Run `scripts/run_all.py` first. |
 
 ## Capstone

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which page-one pages should an editor review first?</title>
+<meta name="description" content="A simple rule and a machine-learning model compete to find search pages with unusually few clicks, tested once on a sealed month of data.">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#191919;--soft:#5c5c5c;--line:#dedede;--tint:#f3f6fa;--main:#257de0;--bar:#b5b5b5;--link:#1a5fb0}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#191919;--ink:#ececec;--soft:#a6a6a6;--line:#3a3a3a;--tint:#22272e;--main:#338ced;--bar:#6d6d6d;--link:#7db8f5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main,header,footer{max-width:43rem;margin:0 auto;padding:0 1.15rem}
+header{padding-top:3.5rem}
+h1,h2{font-family:Charter,"Iowan Old Style",Georgia,serif;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(2rem,7vw,2.9rem);margin:0 0 .8rem;letter-spacing:-.01em}
+h2{font-size:1.6rem;margin:3.2rem 0 .7rem}
+h3{font-size:1.05rem;margin:1.9rem 0 .4rem}
+p,ul,ol{margin:0 0 1.05rem}
+li{margin-bottom:.45rem}
+a{color:var(--link);text-underline-offset:.15em}
+a:focus-visible{outline:2px solid var(--main);outline-offset:3px}
+.by{color:var(--soft);margin:0}
+.abstract{background:var(--tint);padding:1.3rem 1.4rem;border-radius:8px;margin:2rem 0 0}
+.abstract h2{font-size:1.2rem;margin:0 0 .5rem}
+.abstract p{margin:0}
+figure{margin:1.9rem 0;padding:1.2rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+figure h3{margin:0}
+figure .sub{color:var(--soft);font-size:.92rem;margin:.1rem 0 1rem}
+figcaption{font-size:.97rem;margin-top:.9rem}
+.bars{list-style:none;padding:0;margin:0}
+.bars li{display:grid;grid-template-columns:11.5rem 1fr 5rem;gap:.8rem;align-items:center;margin:0 0 .6rem;font-size:.95rem}
+.track{display:block}
+.bar{display:block;height:1.15rem;background:var(--bar);border-radius:0 4px 4px 0}
+.bar.main{background:var(--main)}
+.val{font-variant-numeric:tabular-nums}
+.wide{overflow-x:auto;margin:0 0 1.2rem}
+table{border-collapse:collapse;width:100%;font-size:.94rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:.55rem .8rem .55rem 0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{color:var(--soft);font-weight:600}
+tbody th{font-weight:600}
+footer{padding-bottom:4rem}
+@media (max-width:34rem){.bars li{grid-template-columns:1fr 4.6rem;gap:.15rem .7rem;margin-bottom:.9rem}.bars .name{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header>
+<h1>Which page-one pages should an editor review first?</h1>
+<p class="by">BontoJamesRod · FlyRank ML Internship · December 2026</p>
+<section class="abstract" aria-labelledby="abstract">
+<h2 id="abstract">Abstract</h2>
+<p>Some pages rank on page one of search and still get far fewer clicks than usual for their position; which of them should an editor review first? I used four months of daily search data (March to June 2026) from the pseudonymized FlyRank release, with 43,797 pages from 40 clients in the final test. I compared a simple rule, the same rule with an evidence check, and a Gradient Boosting model, and committed the test plan before opening the last month. The rule with the evidence check needed 23% fewer reviews than the rule alone while its pages held 99% as many later missed clicks, and the model did not beat the rule. The output is a short review list for a human editor; it does not show that editing a page brings more clicks.</p>
+</section>
+</header>
+<main>
+
+<h2>1. The problem</h2>
+<p>Picture a page at position 3 with 70,000 impressions in two weeks and 18 clicks. It already did the hard part, which is ranking. Something between the search page and the click isn't working.</p>
+<p>A content team has thousands of page-one pages and only a few hours. From March to May, more than a third of those pages had a click-through rate (CTR) under half the usual level for their position. Reading them all is impossible, so the useful question is which to open first.</p>
+<p>Mistakes have a price. A wasted review costs perhaps 20 to 40 minutes (my assumption). Rewriting a title that was working can cost more. So the top of the list has to be right, and it has to say why each page is there.</p>
+
+<h2>2. Data</h2>
+<p>The data is the FlyRank internship warehouse release: daily search impressions, clicks and average position for each page. Client and page names are replaced by pseudonyms, and this paper shows only totals.</p>
+<ul>
+<li><strong>One row is one page of one client,</strong> summed over the first 15 days of a month.</li>
+<li><strong>Kept:</strong> pages at positions 1 to 10 with at least 100 impressions in those 15 days, from clients with more than 10 such pages.</li>
+<li><strong>Left out:</strong> positions 11 to 20, because in April the typical page there had no clicks at all, so "fewer than usual" means nothing.</li>
+<li><strong>Also left out:</strong> page details such as word count. They come from a later snapshot and could leak the future into the test.</li>
+</ul>
+<p>The table I used has no titles, search queries, search-page layouts or edit history. I can say that a page gets few clicks, but not why.</p>
+
+<h2>3. Method</h2>
+<h3>What counts as a correct pick</h3>
+<p>Each list is built on the 15th using days 1 to 15. It is graded on the rest of the month. A pick is correct if the page is <em>still under-capturing</em>: its later CTR is below half the median for its position band (1 to 3, or 4 to 10). This is a stand-in I defined, not proof that anything on the page is broken.</p>
+<h3>The lists I compared</h3>
+<ul>
+<li><strong>Simple rule (baseline):</strong> take pages under half the usual CTR for their band. Rank them by missed clicks, which is how many more clicks a typical page would have had. Keep the top 10 per client.</li>
+<li><strong>Rule + evidence check:</strong> the same list, but only pages where so few clicks would happen by chance at most 5% of the time.</li>
+<li><strong>Machine-learning model:</strong> Gradient Boosting on five inputs: impressions, position, CTR, CTR against the band, and change in position. It ranks by probability alone, or by probability times clicks at stake.</li>
+</ul>
+<h3>How I kept the test fair</h3>
+<ul>
+<li><strong>New clients:</strong> the model learned from 18 clients and was compared with the rule on 22 others.</li>
+<li><strong>New month:</strong> it trained only on earlier months. June stayed closed until the <a href="https://github.com/BontoJamesRod/flyrank-ml-internship/commit/cf7d27b">plan and code were committed</a>.</li>
+<li><strong>Leak check:</strong> in earlier tests, adding a column that gives away the answer pushed AUC (1.0 is a perfect score) from 0.805 to 1.000. So the setup does expose a leak when there is one.</li>
+<li><strong>Uncertainty:</strong> the ranges below are 95% intervals from resampling clients 5,000 times.</li>
+</ul>
+
+<h2>4. Results</h2>
+<h3>The model did not beat the simple rule</h3>
+<p>On clients it had never seen, the model's best list was level with the rule's. Averaged over clients, the gap in the share of missed clicks held was +0.02 (range −0.01 to +0.07). The gap in the share of correct picks was −0.03 (range −0.12 to +0.03). Both ranges include zero. The table shows the same lists with all clients pooled together.</p>
+<figure>
+<h3>How often each list was right</h3>
+<p class="sub">Share of graded picks still under-capturing later in the month. June 2026, 22 clients the model never saw.</p>
+<ul class="bars" aria-label="Share of picks still under-capturing"><li><span class="name">Random pages</span><span class="track"><span class="bar" style="width:44.3%"></span></span><span class="val">33%</span></li><li><span class="name">Model, probability only</span><span class="track"><span class="bar" style="width:88.5%"></span></span><span class="val">67%</span></li><li><span class="name">Model × clicks at stake</span><span class="track"><span class="bar" style="width:91.7%"></span></span><span class="val">69%</span></li><li><span class="name">Simple rule</span><span class="track"><span class="bar" style="width:95.1%"></span></span><span class="val">72%</span></li><li><span class="name">Rule + evidence check</span><span class="track"><span class="bar main" style="width:100.0%"></span></span><span class="val">75%</span></li></ul>
+<figcaption>Any sensible list does far better than random pages, and the model adds nothing over the one-line rule.</figcaption>
+</figure>
+<div class="wide" tabindex="0" role="region" aria-label="Results on unseen clients">
+<table>
+<thead><tr><th scope="col">List</th><th scope="col">Pages</th><th scope="col">Correct picks</th><th scope="col">Missed clicks held</th><th scope="col">Could not be graded</th></tr></thead>
+<tbody><tr><th scope='row'>Random pages</th><td>220</td><td>33%</td><td>0.4%</td><td>20%</td></tr><tr><th scope='row'>Model, probability only</th><td>220</td><td>67%</td><td>3.0%</td><td>33%</td></tr><tr><th scope='row'>Model × clicks at stake</th><td>220</td><td>69%</td><td>8.5%</td><td>12%</td></tr><tr><th scope='row'>Simple rule</th><td>200</td><td>72%</td><td>8.9%</td><td>10%</td></tr><tr><th scope='row'>Rule + evidence check</th><td>143</td><td>75%</td><td>8.8%</td><td>1%</td></tr></tbody>
+</table>
+</div>
+<p>In an April test on slightly different pages, the model was better at telling the two groups apart across <em>all</em> pages (AUC 0.81 against 0.70). That didn't turn into a better short list. Ranked by probability alone, it favours small pages with no clicks, where there is little to win.</p>
+
+<h3>An evidence check saved reviews</h3>
+<p>Across all 40 clients, the check cut the list from 366 pages to 281. The shorter list held 11.2% of all later missed clicks, against 11.2% for the longer one.</p>
+<figure>
+<h3>Pages an editor has to review</h3>
+<p class="sub">June 2026, all 40 clients, up to 10 pages per client.</p>
+<ul class="bars" aria-label="Pages to review"><li><span class="name">Simple rule</span><span class="track"><span class="bar" style="width:100.0%"></span></span><span class="val">366 pages</span></li><li><span class="name">Rule + evidence check</span><span class="track"><span class="bar main" style="width:76.8%"></span></span><span class="val">281 pages</span></li></ul>
+<figcaption>23% fewer pages to open, for 99% of the missed clicks the longer list covers.</figcaption>
+</figure>
+<p>Of the shorter list's graded picks, 79% were still under-capturing, against 32% of all page-one pages. For the average client that is 42 points above their own base rate (range 34 to 49).</p>
+<p>May gave the same picture: 30% fewer reviews for 99% of the missed clicks. Whether the shorter list is also more <em>accurate</em> than the rule for the same clients is less settled. The gap was +0.07 in June (range +0.01 to +0.14) but only +0.02 in May (range −0.01 to +0.05).</p>
+
+<h2>5. Limitations</h2>
+<ul>
+<li><strong>No proof that editing helps.</strong> Nobody acted on these lists. Showing that a review brings clicks needs an experiment.</li>
+<li><strong>No cause.</strong> Ads, AI answers, the wrong audience and broken tracking can all look like a weak title here.</li>
+<li><strong>Small clients lose out.</strong> The 99% figure is a total, and large clients dominate it. For the average client, the shorter list held 25% of missed clicks against 36% for the rule, and 4 of 40 clients got no list. The plain rule may suit a small client better.</li>
+<li><strong>A starting point, not full coverage.</strong> The lists hold about 11% of all later missed clicks on page one.</li>
+<li><strong>Familiar pages.</strong> June was a new month, but 84% of its pages also appear in an earlier one.</li>
+<li><strong>A moving yardstick.</strong> The number of pages in positions 1 to 3 swung sharply between April and June, and the usual CTR moved with it. I don't know why.</li>
+<li><strong>One company's clients over four months.</strong> Other sites and seasons may differ.</li>
+</ul>
+
+<h2>6. What an editor should do first</h2>
+<ol>
+<li><strong>Look for a site-wide problem.</strong> If 60% or more of a client's page-one pages are flagged, check tracking, templates and brand before any single page.</li>
+<li><strong>Check tracking on pages with almost no clicks</strong> (18 pages in June). 94% of them stayed low. A new title can't fix a counting error.</li>
+<li><strong>Review title, description and search intent</strong> on pages that were low in both weeks (222 pages), most missed clicks first. Look at the live search page before changing anything.</li>
+<li><strong>Find out what moved</strong> when a page's position jumped by more than 5 places (4 pages).</li>
+<li><strong>Wait two weeks</strong> on pages that were low in only one week (37 pages). Only 57% of those stayed low.</li>
+<li><strong>Stop at the end of the list,</strong> and build a new one next month.</li>
+</ol>
+<p>A person should make every change. The list shouldn't publish titles, promise clicks to a client or be used to judge writers.</p>
+<p>The best next step is an experiment: edit a random half of the listed pages, leave the rest alone, and compare them a month later.</p>
+
+<h2>7. Reproduce it</h2>
+<p>All code and results are in the <a href="https://github.com/BontoJamesRod/flyrank-ml-internship">project repository</a>. Random seeds are fixed at 42, and repeated runs gave identical results. You need free access to the FlyRank release on Hugging Face.</p>
+<ul>
+<li><a href="https://github.com/BontoJamesRod/flyrank-ml-internship/blob/main/work/notebooks/capstone.ipynb">Capstone notebook</a>, with the June test</li>
+<li><a href="https://github.com/BontoJamesRod/flyrank-ml-internship/blob/main/work/notebooks/w06_validation_audit.ipynb">Validation audit</a>, with the April test and leak checks</li>
+<li><a href="https://github.com/BontoJamesRod/flyrank-ml-internship/blob/main/work/notebooks/w07_action_playbook.ipynb">Action playbook</a>, with the May test and full review rules</li>
+<li><a href="https://github.com/BontoJamesRod/flyrank-ml-internship/blob/main/work/outputs/capstone_june_plan.json">Test plan</a> and <a href="https://github.com/BontoJamesRod/flyrank-ml-internship/blob/main/work/outputs/capstone_results.json">results file</a></li>
+</ul>
+</main>
+<footer>
+<h2>Acknowledgments and data credit</h2>
+<p>Built on the FlyRank ML Internship dataset, provided by <a href="https://flyrank.ai">FlyRank</a>. I used Claude, an AI assistant, to help write the code, run the analysis and draft this paper.</p>
+</footer>
+</body>
+</html>

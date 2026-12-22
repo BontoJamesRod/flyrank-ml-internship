@@ -1,0 +1,247 @@
+{
+  "plan": {
+    "frozen": "Committed before June 2026 was scored. Dry-run on May 2026 only.",
+    "test_month": "2026-06: inputs from June 1-15, graded on June 16-30",
+    "population": "page-one pages (average position 1-10) with >=100 impressions in days 1-15, clients with more than 10 such pages",
+    "queues": {
+      "rule": "Week 4 rule: CTR under half the band median, ranked by missed clicks, top 10 per client",
+      "playbook": "the rule plus the ML-10 evidence filter, unchanged (playbook_rules.json)",
+      "model_x_stake": "Week 5 Gradient Boosting recipe (5 features, random_state=42), trained on page-one pages of the 25 Week 5 training clients in every earlier month from March 2026; ranked by probability x clicks at stake, top 10 per client",
+      "model": "same model, ranked by probability alone"
+    },
+    "claims": {
+      "C1_saves_reviews": "playbook needs at least 20% fewer reviews than the rule AND its pages hold at least 90% of the late missed clicks the rule's pages hold",
+      "C2_better_than_chance": "playbook precision minus the client's own base rate, averaged over clients: 95% client-bootstrap interval above 0",
+      "C3_model_earns_its_place": "on clients the model never trained on, model_x_stake minus rule: value@10 has a 95% interval above 0 AND mean precision is no more than 0.05 lower. I expect this to FAIL, as it did in April"
+    },
+    "rule": "June is scored once. All three results are reported whatever they are.",
+    "always_report": "value@10 as the mean client share and the number of clients left without a queue: on May the playbook kept 99% of pooled value but its mean client share was 0.19 against 0.31 for the rule"
+  },
+  "june": {
+    "pages_scored": 43797,
+    "base_rate_pooled": 0.3172,
+    "base_rate_per_client": 0.3597,
+    "training_pages": 60896,
+    "training_clients": 18,
+    "tables": {
+      "all clients": {
+        "Week 4 rule": {
+          "pages to review": 366.0,
+          "clients": 40.0,
+          "precision, all picks": 0.7478,
+          "precision, per client": 0.7146,
+          "value@10, mean client share": 0.3603,
+          "value@10, pooled share": 0.1125,
+          "share not gradable": 0.0792
+        },
+        "Playbook": {
+          "pages to review": 281.0,
+          "clients": 36.0,
+          "precision, all picks": 0.7878,
+          "precision, per client": 0.788,
+          "value@10, mean client share": 0.2475,
+          "value@10, pooled share": 0.1117,
+          "share not gradable": 0.0107
+        }
+      },
+      "unseen clients": {
+        "Week 4 rule": {
+          "pages to review": 200.0,
+          "clients": 22.0,
+          "precision, all picks": 0.7167,
+          "precision, per client": 0.6905,
+          "value@10, mean client share": 0.3947,
+          "value@10, pooled share": 0.0891,
+          "share not gradable": 0.1
+        },
+        "Playbook": {
+          "pages to review": 143.0,
+          "clients": 19.0,
+          "precision, all picks": 0.7535,
+          "precision, per client": 0.7632,
+          "value@10, mean client share": 0.2586,
+          "value@10, pooled share": 0.0881,
+          "share not gradable": 0.007
+        },
+        "Model x clicks at stake": {
+          "pages to review": 220.0,
+          "clients": 22.0,
+          "precision, all picks": 0.6907,
+          "precision, per client": 0.6642,
+          "value@10, mean client share": 0.4184,
+          "value@10, pooled share": 0.0852,
+          "share not gradable": 0.1182
+        },
+        "Model probability alone": {
+          "pages to review": 220.0,
+          "clients": 22.0,
+          "precision, all picks": 0.6667,
+          "precision, per client": 0.6658,
+          "value@10, mean client share": 0.2472,
+          "value@10, pooled share": 0.0298,
+          "share not gradable": 0.3318
+        },
+        "Random pages": {
+          "pages to review": 220.0,
+          "clients": 22.0,
+          "precision, all picks": 0.3341,
+          "precision, per client": 0.3536,
+          "value@10, mean client share": 0.1291,
+          "value@10, pooled share": 0.0045,
+          "share not gradable": 0.2004
+        }
+      }
+    },
+    "gaps": {
+      "playbook precision minus base rate": {
+        "mean": 0.4157,
+        "low": 0.3383,
+        "high": 0.4895,
+        "clients": 36.0
+      },
+      "playbook minus rule, precision": {
+        "mean": 0.0681,
+        "low": 0.0102,
+        "high": 0.1361,
+        "clients": 36.0
+      },
+      "model x stake minus rule, value@10": {
+        "mean": 0.0237,
+        "low": -0.013,
+        "high": 0.0714,
+        "clients": 22.0
+      },
+      "model x stake minus rule, precision": {
+        "mean": -0.0263,
+        "low": -0.1157,
+        "high": 0.0308,
+        "clients": 22.0
+      }
+    },
+    "fewer_reviews": 0.2322,
+    "value_kept": 0.9928,
+    "claims": {
+      "C1_saves_reviews": true,
+      "C2_better_than_chance": true,
+      "C3_model_earns_its_place": false
+    }
+  },
+  "by_month": {
+    "2026-03": {
+      "role": "design",
+      "reviews: rule": 236,
+      "reviews: playbook": 159,
+      "value kept": 0.9713269094,
+      "precision gap per client": 0.04,
+      "gap low": -0.0066666667,
+      "gap high": 0.105,
+      "base rate": 0.373727495,
+      "playbook precision": 0.7371794872,
+      "clients with no playbook queue": 5,
+      "mean client share: rule": 0.2150370983,
+      "mean client share: playbook": 0.1242968463
+    },
+    "2026-04": {
+      "role": "design",
+      "reviews: rule": 299,
+      "reviews: playbook": 142,
+      "value kept": 0.9375465421,
+      "precision gap per client": -0.0085858586,
+      "gap low": -0.147979798,
+      "gap high": 0.1085858586,
+      "base rate": 0.3809289201,
+      "playbook precision": 0.7659574468,
+      "clients with no playbook queue": 9,
+      "mean client share: rule": 0.235101883,
+      "mean client share: playbook": 0.11135462
+    },
+    "2026-05": {
+      "role": "fresh test (ML-10)",
+      "reviews: rule": 346,
+      "reviews: playbook": 243,
+      "value kept": 0.9873146954,
+      "precision gap per client": 0.0190617914,
+      "gap low": -0.0084325397,
+      "gap high": 0.0526814059,
+      "base rate": 0.3191275937,
+      "playbook precision": 0.7245762712,
+      "clients with no playbook queue": 8,
+      "mean client share: rule": 0.3095100068,
+      "mean client share: playbook": 0.1904016954
+    },
+    "2026-06": {
+      "role": "sealed test",
+      "reviews: rule": 366,
+      "reviews: playbook": 281,
+      "value kept": 0.9928382123,
+      "precision gap per client": 0.0680555556,
+      "gap low": 0.0101851852,
+      "gap high": 0.1361226852,
+      "base rate": 0.3171892001,
+      "playbook precision": 0.7877697842,
+      "clients with no playbook queue": 4,
+      "mean client share: rule": 0.3602643137,
+      "mean client share: playbook": 0.2475482994
+    }
+  },
+  "june_errors_by_code": {
+    "LOW_CTR_BOTH_WEEKS": {
+      "picks": 219,
+      "still_under": 0.8082,
+      "median_impressions": 8657.0
+    },
+    "LOW_CTR_ONE_WEEK": {
+      "picks": 37,
+      "still_under": 0.5676,
+      "median_impressions": 6194.0
+    },
+    "NEAR_ZERO_CLICKS": {
+      "picks": 18,
+      "still_under": 0.9444,
+      "median_impressions": 14218.5
+    },
+    "POSITION_MOVED": {
+      "picks": 4,
+      "still_under": 1.0,
+      "median_impressions": 8267.5
+    }
+  },
+  "may_to_june_drift": [
+    {
+      "band": "top_3",
+      "pages in May": 970,
+      "pages in June": 2153,
+      "median CTR % May": 0.5887,
+      "median CTR % June": 0.339,
+      "same pages, May": 0.7335,
+      "same pages, June": 0.6566
+    },
+    {
+      "band": "pos_4_10",
+      "pages in May": 37698,
+      "pages in June": 41667,
+      "median CTR % May": 0.2679,
+      "median CTR % June": 0.3509,
+      "same pages, May": 0.2979,
+      "same pages, June": 0.319
+    }
+  ],
+  "june_queue_by_code": {
+    "NEAR_ZERO_CLICKS": {
+      "pages": 18,
+      "missed_clicks": 1236
+    },
+    "POSITION_MOVED": {
+      "pages": 4,
+      "missed_clicks": 122
+    },
+    "LOW_CTR_ONE_WEEK": {
+      "pages": 37,
+      "missed_clicks": 1600
+    },
+    "LOW_CTR_BOTH_WEEKS": {
+      "pages": 222,
+      "missed_clicks": 11989
+    }
+  }
+}

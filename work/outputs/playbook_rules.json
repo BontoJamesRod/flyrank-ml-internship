@@ -1,0 +1,19 @@
+{
+  "frozen": "Written after exploring March and April 2026, before May 2026 was scored. June 2026 stays sealed.",
+  "decision_day": "15th of the month; every input comes from days 1-15",
+  "population": "pages with >=100 impressions in days 1-15 and average position 1-10; clients with more than 10 such pages",
+  "flag": "CTR under half the median CTR of the page's position band (Week 4 rule, unchanged)",
+  "evidence_filter": "Poisson chance of seeing this few clicks, if the page earned its band's median CTR, is at most 0.05",
+  "rank": "missed clicks = band median CTR x impressions - clicks, highest first, at most 10 pages per client",
+  "reason_codes_in_order": [
+    {"code": "NEAR_ZERO_CLICKS", "when": "2 clicks or fewer where 20 or more were expected", "action": "check tracking, canonical URL and search features before touching the title"},
+    {"code": "POSITION_MOVED", "when": "average position moved more than 5 places between days 1-8 and 9-15", "action": "find out what moved before editing"},
+    {"code": "LOW_CTR_ONE_WEEK", "when": "CTR is not under half the band median in both weeks", "action": "recheck in two weeks"},
+    {"code": "LOW_CTR_BOTH_WEEKS", "when": "everything else that passed the flag and the evidence filter", "action": "review title, description and intent match"}
+  ],
+  "client_flag": {"code": "SITE_WIDE", "when": "60% or more of the client's page-one pages are flagged by the CTR rule", "action": "one site-level review first"},
+  "may_test": {
+    "compare_with": "Week 4 rule on page-one pages, top 10 per client, no evidence filter",
+    "pass_if": ["per-client precision gap (playbook minus rule, clients with a graded queue in both) has a 95% bootstrap interval above 0", "playbook keeps at least 90% of the late missed clicks the rule's top 10 holds"]
+  }
+}

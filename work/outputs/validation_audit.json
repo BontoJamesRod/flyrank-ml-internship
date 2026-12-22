@@ -11,7 +11,7 @@
       "per-client P@10": 0.621
     }
   },
-  "sealed_april": {
+  "april_later_month": {
     "train": "March, 25 Week-5 train clients (GroupShuffleSplit test_size=0.3, random_state=42)",
     "test": "April, clients never trained on",
     "test_clients": 19,
@@ -19,32 +19,103 @@
     "base_rate": 0.3941,
     "table": {
       "Random ranking": {
-        "per-client P@10": 0.5,
+        "P@10 (all clients)": 0.5,
+        "P@10 (>10 pages)": 0.464,
+        "value@10 (mean client share)": 0.087,
+        "value@10 (pooled share)": 0.005,
         "whole-set P@100": 0.43,
-        "AUC": 0.502,
-        "value capture@10": 0.327
+        "AUC": 0.502
       },
       "Week-4 rule (missed clicks)": {
-        "per-client P@10": 0.653,
+        "P@10 (all clients)": 0.653,
+        "P@10 (>10 pages)": 0.671,
+        "value@10 (mean client share)": 0.251,
+        "value@10 (pooled share)": 0.059,
         "whole-set P@100": 0.86,
-        "AUC": 0.699,
-        "value capture@10": 0.448
+        "AUC": 0.699
       },
       "Gradient Boosting": {
-        "per-client P@10": 0.658,
+        "P@10 (all clients)": 0.658,
+        "P@10 (>10 pages)": 0.679,
+        "value@10 (mean client share)": 0.121,
+        "value@10 (pooled share)": 0.004,
         "whole-set P@100": 0.8,
-        "AUC": 0.806,
-        "value capture@10": 0.352
+        "AUC": 0.806
       },
       "Gradient Boosting x clicks at stake": {
-        "per-client P@10": 0.669,
+        "P@10 (all clients)": 0.669,
+        "P@10 (>10 pages)": 0.693,
+        "value@10 (mean client share)": 0.289,
+        "value@10 (pooled share)": 0.064,
         "whole-set P@100": 0.87,
-        "AUC": 0.689,
-        "value capture@10": 0.476
+        "AUC": 0.689
+      }
+    },
+    "client_bootstrap": {
+      "GB minus rule, P@10": {
+        "mean gap": 0.007,
+        "95% low": -0.071,
+        "95% high": 0.107,
+        "better": 4.0,
+        "tied": 6.0,
+        "worse": 4.0,
+        "gap without the most helpful client": -0.031
+      },
+      "GB minus rule, value@10": {
+        "mean gap": -0.13,
+        "95% low": -0.204,
+        "95% high": -0.064,
+        "better": 1.0,
+        "tied": 1.0,
+        "worse": 12.0,
+        "gap without the most helpful client": -0.144
+      },
+      "GB x stake minus rule, P@10": {
+        "mean gap": 0.021,
+        "95% low": -0.007,
+        "95% high": 0.057,
+        "better": 3.0,
+        "tied": 10.0,
+        "worse": 1.0,
+        "gap without the most helpful client": 0.008
+      },
+      "GB x stake minus rule, value@10": {
+        "mean gap": 0.038,
+        "95% low": -0.006,
+        "95% high": 0.114,
+        "better": 5.0,
+        "tied": 4.0,
+        "worse": 5.0,
+        "gap without the most helpful client": 0.003
+      },
+      "GB x stake minus GB, P@10": {
+        "mean gap": 0.014,
+        "95% low": -0.071,
+        "95% high": 0.093,
+        "better": 5.0,
+        "tied": 5.0,
+        "worse": 4.0,
+        "gap without the most helpful client": -0.008
+      },
+      "GB x stake minus GB, value@10": {
+        "mean gap": 0.168,
+        "95% low": 0.088,
+        "95% high": 0.261,
+        "better": 12.0,
+        "tied": 1.0,
+        "worse": 1.0,
+        "gap without the most helpful client": 0.142
       }
     }
   },
   "leakage_audit": {
+    "without_both_ctr_auc": 0.7144,
+    "impressions_plus_ctr_auc": 0.7978,
+    "live_top10_ungradable_share": {
+      "rule": 0.163,
+      "GB": 0.575,
+      "GB x stake": 0.156
+    },
     "grouped_auc_all5": 0.8049,
     "poison_auc_with_ctr_late": 1.0,
     "ablation_auc": {

@@ -17,6 +17,12 @@
       "whole-test P@100": 0.8,
       "AUC": 0.687
     },
+    "One feature: lowest CTR vs band first": {
+      "per-client P@10 (11 test clients, mean)": 0.612,
+      "whole-test P@10": 0.4,
+      "whole-test P@100": 0.62,
+      "AUC": 0.734
+    },
     "Logistic Regression (5 features)": {
       "per-client P@10 (11 test clients, mean)": 0.621,
       "whole-test P@10": 0.8,

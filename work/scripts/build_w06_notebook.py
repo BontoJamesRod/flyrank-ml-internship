@@ -1,14 +1,27 @@
-"""Fill work/notebooks/w06_validation_audit.ipynb. Markdown lives in w06_md/*.md next to this script."""
-import json, sys
+"""Rebuild work/notebooks/w06_validation_audit.ipynb from the code below and w06_md/*.md.
+
+This CLEARS the notebook's outputs. Always execute it afterwards:
+    python work/scripts/build_w06_notebook.py
+    jupyter nbconvert --to notebook --execute --inplace work/notebooks/w06_validation_audit.ipynb
+"""
+import json
 from pathlib import Path
 HERE = Path(__file__).parent
-NB = Path('/home/user/flyrank-ml-internship/work/notebooks/w06_validation_audit.ipynb')
+NB = HERE.parent / 'notebooks' / 'w06_validation_audit.ipynb'
 nb = json.load(open(NB))
 old = nb['cells']
 
 def md(s):   return {'cell_type': 'markdown', 'metadata': {}, 'source': s.strip('\n')}
 def code(s): return {'cell_type': 'code', 'metadata': {}, 'execution_count': None, 'outputs': [], 'source': s.strip('\n')}
 def M(name): return md((HERE / 'w06_md' / f'{name}.md').read_text())
+
+PAPER = r'''
+# Section 1 is a reading task, so its check is arithmetic on the paper's own numbers.
+up, down = 74_187, 45_272          # Finding #1 cohort sizes (paper p.6). NOT the ML sample: its class mix is not reported
+base = up / (up + down)
+print(f'Finding #1 cohorts: {base:.1%} growing.')
+print(f'IF the ML sample had the same mix, 71% accuracy would be about {71 - base * 100:.0f} points above always guessing "up".')
+'''
 
 SETUP = r'''
 %pip -q install --root-user-action=ignore duckdb huggingface_hub scikit-learn
@@ -84,11 +97,21 @@ def p_at_k(d, s, k=10):
 def per_client_p10(d, s):
     return d.groupby('client_hash_id').apply(lambda g: p_at_k(g, s)).mean()
 
-def value_capture10(d, s):
-    """Share of each client's late-window missed clicks that its top-10 queue covers (mean over clients)."""
-    return d.groupby('client_hash_id').apply(
-        lambda g: g.sort_values([s, 'content_hash_id'], ascending=[False, True]).head(10).late_missed_clicks.sum()
-                  / max(g.late_missed_clicks.sum(), 1e-9)).mean()
+MIN_PAGES = 10        # a "top 10" only means something if the client has more than 10 pages to choose from
+
+def top10(d, s):
+    return d.sort_values([s, 'content_hash_id'], ascending=[False, True]).groupby('client_hash_id').head(10)
+
+def ranked_clients(d):
+    n = d.groupby('client_hash_id').size()
+    return n[n > MIN_PAGES].index
+
+def by_client(d, s):
+    """One row per client with >10 pages: P@10, and the share of its late-window missed clicks its top 10 holds."""
+    d = d[d.client_hash_id.isin(ranked_clients(d))]
+    t = top10(d, s).groupby('client_hash_id')
+    return pd.DataFrame({'P@10': t[LABEL].mean(),
+                         'value@10': t.late_missed_clicks.sum() / d.groupby('client_hash_id').late_missed_clicks.sum()})
 
 def add_rule_scores(d):
     d['s_rule'] = np.where(d.ctr_vs_band_early < 0.5, (d.band_median_early - d.ctr_early) / 100 * d.imp_early, 0.0)
@@ -96,10 +119,22 @@ def add_rule_scores(d):
     return d
 
 def scorecard(d, scores):
-    return pd.DataFrame({name: {
-        'per-client P@10': per_client_p10(d, s), 'whole-set P@100': p_at_k(d, s, 100),
-        'AUC': roc_auc_score(d[LABEL], d[s]), 'value capture@10': value_capture10(d, s)}
-        for name, s in scores.items()}).T.round(3)
+    rows = {}
+    for name, s in scores.items():
+        c = by_client(d, s)
+        rows[name] = {'P@10 (all clients)': per_client_p10(d, s), 'P@10 (>10 pages)': c['P@10'].mean(),
+                      'value@10 (mean client share)': c['value@10'].mean(),
+                      'value@10 (pooled share)': top10(d, s).late_missed_clicks.sum() / d.late_missed_clicks.sum(),
+                      'whole-set P@100': p_at_k(d, s, 100), 'AUC': roc_auc_score(d[LABEL], d[s])}
+    return pd.DataFrame(rows).T.round(3)
+
+def bootstrap_gap(d, a, b, metric, n=5000):
+    """Paired bootstrap over clients: mean(a - b) with a 95% interval."""
+    gap = (by_client(d, a)[metric] - by_client(d, b)[metric]).to_numpy()
+    means = gap[np.random.default_rng(42).integers(0, len(gap), (n, len(gap)))].mean(axis=1)
+    lo, hi = np.percentile(means, [2.5, 97.5])
+    return {'mean gap': gap.mean(), '95% low': lo, '95% high': hi, 'better': int((gap > 0).sum()), 'tied': int((gap == 0).sum()),
+            'worse': int((gap < 0).sum()), 'gap without the most helpful client': np.delete(gap, gap.argmax()).mean()}
 
 def oof_scores(d, splits):
     oof = np.zeros(len(d))
@@ -119,24 +154,38 @@ display(before_after)
 '''
 
 TIME = r'''
-# AFTER, strictest version: grouped AND time-aware.
+# AFTER, grouped AND time-aware.
 # Train: March, only the 25 Week-5 train clients. Test: April (a month the model never saw), only clients it never trained on.
 tr_idx, _ = next(GroupShuffleSplit(n_splits=1, test_size=0.3, random_state=42).split(mar, groups=mar.client_hash_id))
 train_clients = set(mar.iloc[tr_idx].client_hash_id)
 model = gb().fit(mar.iloc[tr_idx][FEATURES], mar.iloc[tr_idx][LABEL])
 
-sealed = add_rule_scores(apr[~apr.client_hash_id.isin(train_clients)].copy())
-assert not set(sealed.client_hash_id) & train_clients, 'a training client leaked into the April test'
-assert sealed.last_feature_day.max() < sealed.first_label_day.min(), 'feature window overlaps label window'
-sealed['s_gb'] = model.predict_proba(sealed[FEATURES])[:, 1]
-sealed['s_gb_x_stake'] = sealed.s_gb * sealed.clicks_at_stake
-sealed['s_random'] = np.random.default_rng(42).random(len(sealed))
-new_to_panel = sealed.client_hash_id.isin(set(apr.client_hash_id) - set(mar.client_hash_id))
-print(f'April test: {sealed.client_hash_id.nunique()} unseen clients ({new_to_panel.groupby(sealed.client_hash_id).any().sum()} new to the panel in April), '
-      f'{len(sealed):,} pages, base rate {sealed[LABEL].mean():.3f}, per-client base rate {sealed.groupby("client_hash_id")[LABEL].mean().mean():.3f}')
-time_table = scorecard(sealed, {'Random ranking': 's_random', 'Week-4 rule (missed clicks)': 's_rule',
+april_test = add_rule_scores(apr[~apr.client_hash_id.isin(train_clients)].copy())
+assert not set(april_test.client_hash_id) & train_clients, 'a training client leaked into the April test'
+assert april_test.last_feature_day.max() < april_test.first_label_day.min(), 'feature window overlaps label window'
+april_test['s_gb'] = model.predict_proba(april_test[FEATURES])[:, 1]
+april_test['s_gb_x_stake'] = april_test.s_gb * april_test.clicks_at_stake
+april_test['s_random'] = np.random.default_rng(42).random(len(april_test))
+new_to_panel = april_test.client_hash_id.isin(set(apr.client_hash_id) - set(mar.client_hash_id))
+print(f'April test: {april_test.client_hash_id.nunique()} unseen clients ({new_to_panel.groupby(april_test.client_hash_id).any().sum()} not in my March slice), '
+      f'{len(april_test):,} pages, base rate {april_test[LABEL].mean():.3f}, per-client base rate {april_test.groupby("client_hash_id")[LABEL].mean().mean():.3f}')
+time_table = scorecard(april_test, {'Random ranking': 's_random', 'Week-4 rule (missed clicks)': 's_rule',
                                 'Gradient Boosting': 's_gb', 'Gradient Boosting x clicks at stake': 's_gb_x_stake'})
+pd.set_option('display.width', 200)
+print(f'{len(ranked_clients(april_test))} of {april_test.client_hash_id.nunique()} clients have more than {MIN_PAGES} pages; only those can show ranking skill')
 display(time_table)
+
+print('Is the gap bigger than the noise between clients?')
+gaps = pd.DataFrame({f'{la} minus {lb}, {m}': bootstrap_gap(april_test, a, b, m)
+    for la, a, lb, b in [('GB', 's_gb', 'rule', 's_rule'), ('GB x stake', 's_gb_x_stake', 'rule', 's_rule'), ('GB x stake', 's_gb_x_stake', 'GB', 's_gb')]
+    for m in ['P@10', 'value@10']}).T.round(3)
+display(gaps)
+
+# How independent is this test?
+old = april_test.client_hash_id.isin(set(mar.client_hash_id) - train_clients)
+same = len(april_test.merge(mar[['client_hash_id', 'content_hash_id']], on=['client_hash_id', 'content_hash_id']))
+print(f'{april_test[old].client_hash_id.nunique()} of the test clients are my Week 5 test clients ({old.mean():.0%} of pages); {same / len(april_test):.0%} of test pages were also in the March slice')
+print(f"Those same clients in April, per-client P@10: rule {per_client_p10(april_test[old], 's_rule'):.3f} | GB {per_client_p10(april_test[old], 's_gb'):.3f}")
 
 w5 = json.load(open((Path.cwd().parent / 'outputs' if Path.cwd().name == 'notebooks' else Path('work/outputs')) / 'model_vs_baseline.json'))['table']
 print('Week 5 reference (March, 11 held-out clients): per-client P@10  rule', w5['Week-4 baseline rule (missed clicks)']['per-client P@10 (11 test clients, mean)'],
@@ -173,6 +222,11 @@ print(f'\nPoison test: honest AUC {honest:.3f} -> with ctr_late {poisoned:.3f}  
 abl = pd.Series({f'without {f}': grouped_auc([x for x in FEATURES if x != f]) for f in FEATURES}).round(3)
 display((abl - honest).round(3).sort_values().to_frame('AUC change vs all 5'))
 
+# 3b. The two CTR columns can stand in for each other, so dropping one at a time hides them. Drop both.
+no_ctr = grouped_auc([f for f in FEATURES if f not in ('ctr_early', 'ctr_vs_band_early')])
+two = grouped_auc(['imp_early', 'ctr_early'])
+print(f'without BOTH CTR columns: {no_ctr:.3f} ({no_ctr - honest:+.3f}) | impressions + CTR only: {two:.3f} ({two - honest:+.3f})')
+
 # 4. Transductive check: band medians were computed on ALL March pages (test clients included).
 #    Recompute them from training-fold pages only and re-score.
 oof = np.zeros(len(mar))
@@ -192,7 +246,17 @@ print(f'\nPopulation: {dropped.sum():,} of {len(mar_all):,} pages ({dropped.mean
 print(f'Dropped pages: median early impressions {mar_all[dropped].imp_early.median():.0f} vs kept {mar_all[~dropped].imp_early.median():.0f}; '
       f'zero early clicks {(mar_all[dropped].clk_early == 0).mean():.0%} vs {(mar_all[~dropped].clk_early == 0).mean():.0%}')
 
-audit = {'grouped_auc_all5': round(honest, 4), 'poison_auc_with_ctr_late': round(poisoned, 4),
+# 5b. What a live queue would show: rank April WITHOUT the late filter, count top-10 picks that could not be graded
+live = add_rule_scores(build_month('2026-04', '2026-04-15', '2026-04-08', late_filter=False))
+live = live[~live.client_hash_id.isin(train_clients)].copy()
+live['s_gb'] = model.predict_proba(live[FEATURES])[:, 1]
+live['s_gb_x_stake'] = live.s_gb * live.clicks_at_stake
+live = live[live.client_hash_id.isin(ranked_clients(live))]
+faded = {n: round(float((top10(live, s).imp_late.fillna(0) < 100).mean()), 3) for n, s in [('rule', 's_rule'), ('GB', 's_gb'), ('GB x stake', 's_gb_x_stake')]}
+print('Share of live top-10 picks with under 100 late impressions (never graded above):', faded)
+
+audit = {'without_both_ctr_auc': round(no_ctr, 4), 'impressions_plus_ctr_auc': round(two, 4), 'live_top10_ungradable_share': faded,
+         'grouped_auc_all5': round(honest, 4), 'poison_auc_with_ctr_late': round(poisoned, 4),
          'ablation_auc': abl.to_dict(), 'band_median_from_train_folds_auc': round(fold_only, 4),
          'late_filter_dropped_share': round(float(dropped.mean()), 4)}
 '''
@@ -203,10 +267,10 @@ out.mkdir(parents=True, exist_ok=True)
 receipt = {
     'model': 'HistGradientBoostingClassifier(random_state=42), 5 features from Week 3 contract', 'sklearn': sklearn.__version__,
     'march_before_after_oof': before_after.to_dict(orient='index'),
-    'sealed_april': {'train': 'March, 25 Week-5 train clients (GroupShuffleSplit test_size=0.3, random_state=42)',
-                     'test': 'April, clients never trained on', 'test_clients': int(sealed.client_hash_id.nunique()),
-                     'test_pages': int(len(sealed)), 'base_rate': round(float(sealed[LABEL].mean()), 4),
-                     'table': time_table.to_dict(orient='index')},
+    'april_later_month': {'train': 'March, 25 Week-5 train clients (GroupShuffleSplit test_size=0.3, random_state=42)',
+                     'test': 'April, clients never trained on', 'test_clients': int(april_test.client_hash_id.nunique()),
+                     'test_pages': int(len(april_test)), 'base_rate': round(float(april_test[LABEL].mean()), 4),
+                     'table': time_table.to_dict(orient='index'), 'client_bootstrap': gaps.to_dict(orient='index')},
     'leakage_audit': audit,
 }
 json.dump(receipt, open(out / 'validation_audit.json', 'w'), indent=2)
@@ -214,23 +278,19 @@ print('saved work/outputs/validation_audit.json')
 '''
 
 CLAIM = r'''
-# The numbers my rewritten claim leans on, pulled from this run (no hand-typed figures)
-r = time_table
-print(f"April, unseen clients: GB per-client P@10 {r.loc['Gradient Boosting', 'per-client P@10']:.2f} vs rule {r.loc['Week-4 rule (missed clicks)', 'per-client P@10']:.2f} "
-      f"vs random {r.loc['Random ranking', 'per-client P@10']:.2f}")
-print(f"Value capture@10: GB {r.loc['Gradient Boosting', 'value capture@10']:.2f} | rule {r.loc['Week-4 rule (missed clicks)', 'value capture@10']:.2f} "
-      f"| GB x stake {r.loc['Gradient Boosting x clicks at stake', 'value capture@10']:.2f}")
+# Every number in the rewritten claim above, printed from this run so the text can be checked against it
+r, R, G, X = time_table, 'Week-4 rule (missed clicks)', 'Gradient Boosting', 'Gradient Boosting x clicks at stake'
+print(f'unseen clients: {april_test.client_hash_id.nunique()} (with more than {MIN_PAGES} pages: {len(ranked_clients(april_test))})')
+for col in ['AUC', 'P@10 (>10 pages)', 'value@10 (mean client share)', 'value@10 (pooled share)']:
+    print(f'{col:30s} rule {r.loc[R, col]:.3f} | GB {r.loc[G, col]:.3f} | GB x stake {r.loc[X, col]:.3f}')
 '''
 
 cells = [old[0],
-         M('s1'), code("# Section 1 is a reading task, so its 'check' is the paper's own numbers.\n"
-                       "up, down = 74_187, 45_272          # Finding #1 cohort sizes (paper p.6), the growth model's two classes\n"
-                       "base = up / (up + down)\n"
-                       "print(f'Paper growth model: majority-class base rate = {base:.1%}; reported holdout accuracy 71% -> about {71 - base*100:.0f} points above always guessing \"up\"')"),
+         M('s1'), code(PAPER),
          M('s2'), code(SETUP), code(LOAD), code(HELPERS), M('s2b'), code(TIME), M('s2c'),
          M('s3'), code(LEAK), M('s3b'),
          M('s4'), code(CLAIM), code(SAVE),
          {**old[-1], 'source': ''.join(old[-1]['source']).replace('- [ ]', '- [x]')}]
 nb['cells'] = cells
 json.dump(nb, open(NB, 'w'), indent=1)
-print('cells:', len(cells))
+print('cells:', len(cells), '- outputs cleared, now execute the notebook')

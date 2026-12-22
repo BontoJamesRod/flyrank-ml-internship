@@ -1,0 +1,92 @@
+{
+  "note": "in_sample = what scripts/ exports; out_of_fold = 5-fold GroupKFold by client",
+  "models": {
+    "logistic_regression": {
+      "in_sample": {
+        "rows": 30000,
+        "base_rate": 0.5421,
+        "auc": 0.7196,
+        "average_precision": 0.7359,
+        "precision_at_50": 0.96,
+        "precision_at_100": 0.9,
+        "precision_at_1000": 0.88
+      },
+      "out_of_fold": {
+        "rows": 30000,
+        "base_rate": 0.5421,
+        "auc": 0.6639,
+        "average_precision": 0.6669,
+        "precision_at_50": 0.74,
+        "precision_at_100": 0.81,
+        "precision_at_1000": 0.74
+      },
+      "out_of_fold_pages_that_could_decline": {
+        "rows": 26612,
+        "base_rate": 0.6111,
+        "auc": 0.5941,
+        "average_precision": 0.6844,
+        "precision_at_50": 0.74,
+        "precision_at_100": 0.81,
+        "precision_at_1000": 0.747
+      }
+    },
+    "decision_tree": {
+      "in_sample": {
+        "rows": 30000,
+        "base_rate": 0.5421,
+        "auc": 0.7255,
+        "average_precision": 0.7069,
+        "precision_at_50": 0.9748,
+        "precision_at_100": 0.9748,
+        "precision_at_1000": 0.8024
+      },
+      "out_of_fold": {
+        "rows": 30000,
+        "base_rate": 0.5421,
+        "auc": 0.6544,
+        "average_precision": 0.65,
+        "precision_at_50": 0.4111,
+        "precision_at_100": 0.4,
+        "precision_at_1000": 0.6803
+      },
+      "out_of_fold_pages_that_could_decline": {
+        "rows": 26612,
+        "base_rate": 0.6111,
+        "auc": 0.5825,
+        "average_precision": 0.6653,
+        "precision_at_50": 0.4129,
+        "precision_at_100": 0.4029,
+        "precision_at_1000": 0.6853
+      }
+    },
+    "random_forest": {
+      "in_sample": {
+        "rows": 30000,
+        "base_rate": 0.5421,
+        "auc": 0.7952,
+        "average_precision": 0.8135,
+        "precision_at_50": 1.0,
+        "precision_at_100": 1.0,
+        "precision_at_1000": 0.962
+      },
+      "out_of_fold": {
+        "rows": 30000,
+        "base_rate": 0.5421,
+        "auc": 0.6873,
+        "average_precision": 0.681,
+        "precision_at_50": 0.56,
+        "precision_at_100": 0.67,
+        "precision_at_1000": 0.75
+      },
+      "out_of_fold_pages_that_could_decline": {
+        "rows": 26612,
+        "base_rate": 0.6111,
+        "auc": 0.6209,
+        "average_precision": 0.695,
+        "precision_at_50": 0.56,
+        "precision_at_100": 0.67,
+        "precision_at_1000": 0.751
+      }
+    }
+  }
+}

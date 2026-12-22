@@ -65,10 +65,12 @@ pages appear in both train and test. When you evaluate your own models, use the 
 
 ## 3. Committed vs regenerated
 
-Git deliberately ignores most of what the pipeline writes (`data/processed/`, `outputs/*.json`,
-`outputs/refresh_queue.csv`, the PDF). Only three example outputs are committed so you can see
-the target shape before running anything. If `git status` stays quiet after a pipeline run,
-nothing is wrong — that's the design: **code and reports go in git, data and generated
+Git deliberately ignores most of what the pipeline writes (`data/processed/`,
+`outputs/model_results.json`, `outputs/summary.json`, `outputs/refresh_queue.csv`, the PDF). Three
+example outputs are committed so you can see the target shape before running anything:
+`outputs/model_report.md`, `outputs/charts/` and `outputs/refresh_queue_sample.csv`. A pipeline run
+rewrites the report and charts, so `git status` may list them; `git restore outputs/` brings the
+examples back. That's the design: **code and reports go in git, data and generated
 artifacts don't.**
 
 ## 4. The working rhythm
@@ -135,11 +137,11 @@ findings belong in your report and figures, not in committed data files.
 
 **My numbers differ from the committed report.**
 The baseline (Precision@50 = 0.240) reproduces exactly. The random-forest number is
-**library-version sensitive**: 0.740 on the stack we ship, but roughly 0.68–0.74 across
-older numpy/scikit-learn combinations — the picks at the 50th-place boundary shift.
+**library-version sensitive**: 0.740 in the committed report, but roughly 0.68–0.74 across
+numpy/scikit-learn combinations (0.680 on scikit-learn 1.10.0) — the picks at the 50th-place boundary shift.
 The stable claim is the **~3x lift over the baseline**, not the third decimal. If you see
-0.68-ish, your environment resolved older libraries; `pip install -r requirements.txt` in a
-fresh venv gets you the shipped stack.
+0.68-ish, nothing is broken: `requirements.txt` sets minimum versions, so a fresh install gets
+whatever is newest.
 
 **"Raw input not found" when running the pipeline.**
 The starter CSV was deleted or moved. Restore it:

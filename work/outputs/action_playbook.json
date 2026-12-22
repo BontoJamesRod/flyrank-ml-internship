@@ -1,0 +1,247 @@
+{
+  "queue_date": "2026-05-15",
+  "queue_pages": 243,
+  "queue_clients": 29,
+  "pages_flagged_by_rule": 13277,
+  "reason_codes": {
+    "NEAR_ZERO_CLICKS": {
+      "pages": 25,
+      "missed_clicks": 1308
+    },
+    "POSITION_MOVED": {
+      "pages": 6,
+      "missed_clicks": 180
+    },
+    "LOW_CTR_ONE_WEEK": {
+      "pages": 26,
+      "missed_clicks": 665
+    },
+    "LOW_CTR_BOTH_WEEKS": {
+      "pages": 186,
+      "missed_clicks": 8697
+    }
+  },
+  "results": {
+    "2026-03": {
+      "table": {
+        "Week 4 rule, top 10": {
+          "pages to review": 236.0,
+          "clients": 26.0,
+          "precision, per client": 0.664,
+          "precision, all picks": 0.689,
+          "share not gradable": 0.059,
+          "share of all late missed clicks": 0.066
+        },
+        "Playbook": {
+          "pages to review": 159.0,
+          "clients": 21.0,
+          "precision, per client": 0.748,
+          "precision, all picks": 0.737,
+          "share not gradable": 0.019,
+          "share of all late missed clicks": 0.064
+        },
+        "Week 4 rule cut to playbook length": {
+          "pages to review": 159.0,
+          "clients": 21.0,
+          "precision, per client": 0.758,
+          "precision, all picks": 0.744,
+          "share not gradable": 0.019,
+          "share of all late missed clicks": 0.064
+        }
+      },
+      "test": {
+        "clients in both": 20.0,
+        "mean gap": 0.04,
+        "95% low": -0.007,
+        "95% high": 0.105,
+        "value kept vs rule": 0.971,
+        "per-client base rate": 0.358
+      }
+    },
+    "2026-04": {
+      "table": {
+        "Week 4 rule, top 10": {
+          "pages to review": 299.0,
+          "clients": 31.0,
+          "precision, per client": 0.676,
+          "precision, all picks": 0.681,
+          "share not gradable": 0.067,
+          "share of all late missed clicks": 0.07
+        },
+        "Playbook": {
+          "pages to review": 142.0,
+          "clients": 22.0,
+          "precision, per client": 0.722,
+          "precision, all picks": 0.766,
+          "share not gradable": 0.007,
+          "share of all late missed clicks": 0.065
+        },
+        "Week 4 rule cut to playbook length": {
+          "pages to review": 142.0,
+          "clients": 22.0,
+          "precision, per client": 0.717,
+          "precision, all picks": 0.759,
+          "share not gradable": 0.007,
+          "share of all late missed clicks": 0.065
+        }
+      },
+      "test": {
+        "clients in both": 22.0,
+        "mean gap": -0.009,
+        "95% low": -0.148,
+        "95% high": 0.109,
+        "value kept vs rule": 0.938,
+        "per-client base rate": 0.405
+      }
+    },
+    "2026-05": {
+      "table": {
+        "Week 4 rule, top 10": {
+          "pages to review": 346.0,
+          "clients": 37.0,
+          "precision, per client": 0.656,
+          "precision, all picks": 0.674,
+          "share not gradable": 0.113,
+          "share of all late missed clicks": 0.111
+        },
+        "Playbook": {
+          "pages to review": 243.0,
+          "clients": 29.0,
+          "precision, per client": 0.734,
+          "precision, all picks": 0.725,
+          "share not gradable": 0.029,
+          "share of all late missed clicks": 0.11
+        },
+        "Week 4 rule cut to playbook length": {
+          "pages to review": 243.0,
+          "clients": 29.0,
+          "precision, per client": 0.734,
+          "precision, all picks": 0.725,
+          "share not gradable": 0.029,
+          "share of all late missed clicks": 0.11
+        }
+      },
+      "test": {
+        "clients in both": 28.0,
+        "mean gap": 0.019,
+        "95% low": -0.008,
+        "95% high": 0.053,
+        "value kept vs rule": 0.987,
+        "per-client base rate": 0.355
+      }
+    }
+  },
+  "may_pass_mark": {
+    "precision gap above 0": false,
+    "keeps at least 90% of value": true
+  },
+  "history_by_code": {
+    "NEAR_ZERO_CLICKS": {
+      "picks": 51,
+      "still_stuck": 0.98,
+      "median_impressions": 14961.0
+    },
+    "POSITION_MOVED": {
+      "picks": 16,
+      "still_stuck": 0.75,
+      "median_impressions": 4632.5
+    },
+    "LOW_CTR_ONE_WEEK": {
+      "picks": 67,
+      "still_stuck": 0.585,
+      "median_impressions": 9661.0
+    },
+    "LOW_CTR_BOTH_WEEKS": {
+      "picks": 410,
+      "still_stuck": 0.734,
+      "median_impressions": 7892.5
+    }
+  },
+  "monitoring": {
+    "2026-03": {
+      "median CTR % top_3": 0.2606,
+      "median CTR % pos_4_10": 0.189,
+      "median CTR % pos_11_20": 0.0552,
+      "pages flagged": 0.3777,
+      "queue size": 159.0,
+      "queue precision": 0.7372,
+      "base rate": 0.3737,
+      "not gradable": 0.0189,
+      "also in last month's queue": null
+    },
+    "2026-04": {
+      "median CTR % top_3": 0.1467,
+      "median CTR % pos_4_10": 0.1408,
+      "median CTR % pos_11_20": 0.0,
+      "pages flagged": 0.406,
+      "queue size": 142.0,
+      "queue precision": 0.766,
+      "base rate": 0.3809,
+      "not gradable": 0.007,
+      "also in last month's queue": 0.2254
+    },
+    "2026-05": {
+      "median CTR % top_3": 0.5887,
+      "median CTR % pos_4_10": 0.2679,
+      "median CTR % pos_11_20": 0.0803,
+      "pages flagged": 0.3437,
+      "queue size": 243.0,
+      "queue precision": 0.7246,
+      "base rate": 0.3191,
+      "not gradable": 0.0288,
+      "also in last month's queue": 0.1111
+    }
+  },
+  "alarms": {
+    "2026-04": [
+      "no alarm"
+    ],
+    "2026-05": [
+      "CHECK top_3: median CTR moved +301% in a month",
+      "CHECK pos_4_10: median CTR moved +90% in a month",
+      "CHECK: queue size moved more than 50%"
+    ]
+  },
+  "ctr_alarm_diagnosis": [
+    {
+      "months": "03 to 04",
+      "band": "top_3",
+      "pages before": 9202,
+      "pages after": 8782,
+      "median before": 0.2606,
+      "median after": 0.1467,
+      "same pages before": 0.3096,
+      "same pages after": 0.192
+    },
+    {
+      "months": "03 to 04",
+      "band": "pos_4_10",
+      "pages before": 38920,
+      "pages after": 41456,
+      "median before": 0.189,
+      "median after": 0.1408,
+      "same pages before": 0.2366,
+      "same pages after": 0.1495
+    },
+    {
+      "months": "04 to 05",
+      "band": "top_3",
+      "pages before": 8782,
+      "pages after": 970,
+      "median before": 0.1467,
+      "median after": 0.5887,
+      "same pages before": 0.567,
+      "same pages after": 0.6596
+    },
+    {
+      "months": "04 to 05",
+      "band": "pos_4_10",
+      "pages before": 41456,
+      "pages after": 37698,
+      "median before": 0.1408,
+      "median after": 0.2679,
+      "same pages before": 0.2162,
+      "same pages after": 0.2393
+    }
+  ]
+}

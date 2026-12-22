@@ -1,0 +1,18 @@
+{
+  "frozen": "Committed before June 2026 was scored. Dry-run on May 2026 only.",
+  "test_month": "2026-06: inputs from June 1-15, graded on June 16-30",
+  "population": "page-one pages (average position 1-10) with >=100 impressions in days 1-15, clients with more than 10 such pages",
+  "queues": {
+    "rule": "Week 4 rule: CTR under half the band median, ranked by missed clicks, top 10 per client",
+    "playbook": "the rule plus the ML-10 evidence filter, unchanged (playbook_rules.json)",
+    "model_x_stake": "Week 5 Gradient Boosting recipe (5 features, random_state=42), trained on page-one pages of the 25 Week 5 training clients in every earlier month from March 2026; ranked by probability x clicks at stake, top 10 per client",
+    "model": "same model, ranked by probability alone"
+  },
+  "claims": {
+    "C1_saves_reviews": "playbook needs at least 20% fewer reviews than the rule AND its pages hold at least 90% of the late missed clicks the rule's pages hold",
+    "C2_better_than_chance": "playbook precision minus the client's own base rate, averaged over clients: 95% client-bootstrap interval above 0",
+    "C3_model_earns_its_place": "on clients the model never trained on, model_x_stake minus rule: value@10 has a 95% interval above 0 AND mean precision is no more than 0.05 lower. I expect this to FAIL, as it did in April"
+  },
+  "rule": "June is scored once. All three results are reported whatever they are.",
+  "always_report": "value@10 as the mean client share and the number of clients left without a queue: on May the playbook kept 99% of pooled value but its mean client share was 0.19 against 0.31 for the rule"
+}
